@@ -1,0 +1,53 @@
+---
+- name: Post-Provision Ubuntu Servers
+  hosts: ubuntu_servers
+  become: yes
+  gather_facts: yes
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Upgrade all packages
+      apt:
+        upgrade: dist
+
+    - name: Install essential packages
+      apt:
+        name:
+          - qemu-guest-agent
+          - curl
+          - wget
+          - vim
+          - htop
+          - net-tools
+          - openssh-server
+          - ufw
+        state: present
+
+    - name: Enable and start qemu-guest-agent
+      systemd:
+        name: qemu-guest-agent
+        enabled: yes
+        state: started
+
+    - name: Configure UFW defaults
+      ufw:
+        direction: incoming
+        policy: deny
+
+    - name: Allow SSH through UFW
+      ufw:
+        rule: allow
+        port: '22'
+        proto: tcp
+
+    - name: Enable UFW
+      ufw:
+        state: enabled
+
+    - name: Set timezone
+      timezone:
+        name: America/New_York
